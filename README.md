@@ -31,6 +31,17 @@ e falha explicitamente caso a URI não esteja configurada.
 npm run start:dev
 ```
 
+## Docker
+
+Com Docker Compose, construa a imagem e inicie a API e o MongoDB:
+
+```bash
+docker compose up --build
+```
+
+A API usa `mongo` como hostname do banco dentro da rede Compose. Os dados do
+MongoDB ficam persistidos no volume `mongodb_data`.
+
 O projeto possui os módulos `Users`, `Tasks` e `Database`.
 
 ## Usuários
