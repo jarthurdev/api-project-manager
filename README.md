@@ -32,4 +32,16 @@ npm run start:dev
 ```
 
 O projeto já possui os módulos `Users`, `Tasks` e `Database`, mas ainda não
-implementa schemas, controllers, services ou funcionalidades de domínio.
+implementa funcionalidades de domínio para tarefas.
+
+## Usuários
+
+O módulo Users permite cadastrar, listar, consultar e atualizar usuários:
+
+- `POST /api/v1/users`
+- `GET /api/v1/users`
+- `GET /api/v1/users/:id`
+- `PATCH /api/v1/users/:id`
+
+O e-mail é único. IDs inválidos retornam `400`, usuários inexistentes retornam
+`404` e conflitos de e-mail retornam `409`.
