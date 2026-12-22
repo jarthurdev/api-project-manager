@@ -4,7 +4,10 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { Types } from 'mongoose';
 import { User } from '../users/schemas/user.schema';
 import { CreateTaskDto } from './dto/create-task.dto';
-import { Task } from './schemas/task.schema';
+import { UpdateTaskParticipantsDto } from './dto/update-task-participants.dto';
+import { UpdateTaskProgressDto } from './dto/update-task-progress.dto';
+import { UpdateTaskStatusDto } from './dto/update-task-status.dto';
+import { Task, TaskStatus } from './schemas/task.schema';
 import { TasksService } from './tasks.service';
 
 describe('TasksService', () => {
@@ -89,6 +92,7 @@ describe('TasksService', () => {
         description: 'Prepare release tasks',
         priority: 'HIGH',
         creator: creatorId,
+        participants: ['507f1f77bcf86cd799439012'],
       }),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(taskModel.create).not.toHaveBeenCalled();
@@ -100,7 +104,8 @@ describe('TasksService', () => {
         title: 'Plan release',
         description: 'Prepare release tasks',
         priority: 'HIGH',
-        creator: 'invalid-id',
+        creator: '507f1f77bcf86cd799439011',
+        participants: ['invalid-id'],
       }),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(userModel.find).not.toHaveBeenCalled();
@@ -145,6 +150,60 @@ describe('TasksService', () => {
       new: true,
       runValidators: true,
     });
+  });
+
+  it('updates a task status', async () => {
+    const id = '507f1f77bcf86cd799439011';
+    const update: UpdateTaskStatusDto = { status: TaskStatus.DONE };
+    const task = { _id: id, status: update.status };
+    taskModel.findByIdAndUpdate.mockReturnValue({
+      exec: jest.fn().mockResolvedValue(task),
+    });
+
+    await expect(service.updateStatus(id, update)).resolves.toBe(task);
+    expect(taskModel.findByIdAndUpdate).toHaveBeenCalledWith(
+      id,
+      { status: TaskStatus.DONE },
+      { new: true, runValidators: true },
+    );
+  });
+
+  it('updates a task progress value', async () => {
+    const id = '507f1f77bcf86cd799439011';
+    const update: UpdateTaskProgressDto = { progress: 75 };
+    const task = { _id: id, progress: update.progress };
+    taskModel.findByIdAndUpdate.mockReturnValue({
+      exec: jest.fn().mockResolvedValue(task),
+    });
+
+    await expect(service.updateProgress(id, update)).resolves.toBe(task);
+    expect(taskModel.findByIdAndUpdate).toHaveBeenCalledWith(
+      id,
+      { progress: 75 },
+      { new: true, runValidators: true },
+    );
+  });
+
+  it('checks participants exist before updating them', async () => {
+    const id = '507f1f77bcf86cd799439011';
+    const participantId = '507f1f77bcf86cd799439012';
+    const update: UpdateTaskParticipantsDto = {
+      participants: [participantId],
+    };
+    userQuery.exec.mockResolvedValue([
+      { _id: new Types.ObjectId(participantId) },
+    ]);
+    const task = { _id: id, participants: update.participants };
+    taskModel.findByIdAndUpdate.mockReturnValue({
+      exec: jest.fn().mockResolvedValue(task),
+    });
+
+    await expect(service.updateParticipants(id, update)).resolves.toBe(task);
+    expect(taskModel.findByIdAndUpdate).toHaveBeenCalledWith(
+      id,
+      { participants: [new Types.ObjectId(participantId)] },
+      { new: true, runValidators: true },
+    );
   });
 
   it('returns not found when removing an unknown task', async () => {

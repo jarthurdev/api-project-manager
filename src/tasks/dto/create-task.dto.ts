@@ -1,4 +1,5 @@
 import {
+  ArrayMinSize,
   IsArray,
   IsDateString,
   IsMongoId,
@@ -33,8 +34,8 @@ export class CreateTaskDto extends TaskDetailsDto {
   @IsMongoId()
   creator: string;
 
-  @IsOptional()
   @IsArray()
+  @ArrayMinSize(1)
   @IsMongoId({ each: true })
-  participants?: string[];
+  participants: string[];
 }

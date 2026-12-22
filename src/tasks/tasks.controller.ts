@@ -8,6 +8,9 @@ import {
   Post,
 } from '@nestjs/common';
 import { CreateTaskDto } from './dto/create-task.dto';
+import { UpdateTaskParticipantsDto } from './dto/update-task-participants.dto';
+import { UpdateTaskProgressDto } from './dto/update-task-progress.dto';
+import { UpdateTaskStatusDto } from './dto/update-task-status.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { TaskDocument } from './schemas/task.schema';
 import { TasksService } from './tasks.service';
@@ -37,6 +40,30 @@ export class TasksController {
     @Body() updateTaskDto: UpdateTaskDto,
   ): Promise<TaskDocument> {
     return this.tasksService.update(id, updateTaskDto);
+  }
+
+  @Patch(':id/status')
+  updateStatus(
+    @Param('id') id: string,
+    @Body() updateTaskStatusDto: UpdateTaskStatusDto,
+  ): Promise<TaskDocument> {
+    return this.tasksService.updateStatus(id, updateTaskStatusDto);
+  }
+
+  @Patch(':id/progress')
+  updateProgress(
+    @Param('id') id: string,
+    @Body() updateTaskProgressDto: UpdateTaskProgressDto,
+  ): Promise<TaskDocument> {
+    return this.tasksService.updateProgress(id, updateTaskProgressDto);
+  }
+
+  @Patch(':id/participants')
+  updateParticipants(
+    @Param('id') id: string,
+    @Body() updateTaskParticipantsDto: UpdateTaskParticipantsDto,
+  ): Promise<TaskDocument> {
+    return this.tasksService.updateParticipants(id, updateTaskParticipantsDto);
   }
 
   @Delete(':id')

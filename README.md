@@ -54,6 +54,10 @@ O módulo Tasks permite criar, listar, consultar, atualizar e remover tarefas:
 - `GET /api/v1/tasks/:id`
 - `PATCH /api/v1/tasks/:id`
 - `DELETE /api/v1/tasks/:id`
+- `PATCH /api/v1/tasks/:id/status`
+- `PATCH /api/v1/tasks/:id/progress`
+- `PATCH /api/v1/tasks/:id/participants`
 
-Ao criar uma tarefa, o criador e todos os participantes devem existir. A
-atualização geral não altera status, progresso, criador ou participantes.
+Toda tarefa exige um criador e ao menos um participante existente. Status e
+progresso são validados e atualizados pelos endpoints específicos; a atualização
+geral não altera status, progresso, criador ou participantes.

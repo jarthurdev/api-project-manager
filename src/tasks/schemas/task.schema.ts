@@ -41,7 +41,13 @@ export class Task {
 
   @Prop({
     type: [{ type: MongooseSchema.Types.ObjectId, ref: User.name }],
-    default: [],
+    required: true,
+    default: undefined,
+    validate: {
+      validator: (participants: Types.ObjectId[] | undefined) =>
+        Array.isArray(participants) && participants.length > 0,
+      message: 'A task must have at least one participant',
+    },
   })
   participants: Types.ObjectId[];
 

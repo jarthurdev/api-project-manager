@@ -7,6 +7,9 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { User } from '../users/schemas/user.schema';
 import { CreateTaskDto } from './dto/create-task.dto';
+import { UpdateTaskParticipantsDto } from './dto/update-task-participants.dto';
+import { UpdateTaskProgressDto } from './dto/update-task-progress.dto';
+import { UpdateTaskStatusDto } from './dto/update-task-status.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { Task, TaskDocument } from './schemas/task.schema';
 
@@ -18,7 +21,8 @@ export class TasksService {
   ) {}
 
   async create(createTaskDto: CreateTaskDto): Promise<TaskDocument> {
-    const participants = createTaskDto.participants ?? [];
+    this.validateParticipants(createTaskDto.participants);
+    const participants = createTaskDto.participants;
     await this.ensureUsersExist([createTaskDto.creator, ...participants]);
 
     return this.taskModel.create({
@@ -68,6 +72,78 @@ export class TasksService {
     return task;
   }
 
+  async updateStatus(
+    id: string,
+    updateTaskStatusDto: UpdateTaskStatusDto,
+  ): Promise<TaskDocument> {
+    this.validateTaskId(id);
+
+    const task = await this.taskModel
+      .findByIdAndUpdate(
+        id,
+        { status: updateTaskStatusDto.status },
+        {
+          new: true,
+          runValidators: true,
+        },
+      )
+      .exec();
+    if (!task) {
+      throw new NotFoundException(`Task with ID "${id}" not found`);
+    }
+    return task;
+  }
+
+  async updateProgress(
+    id: string,
+    updateTaskProgressDto: UpdateTaskProgressDto,
+  ): Promise<TaskDocument> {
+    this.validateTaskId(id);
+
+    const task = await this.taskModel
+      .findByIdAndUpdate(
+        id,
+        { progress: updateTaskProgressDto.progress },
+        {
+          new: true,
+          runValidators: true,
+        },
+      )
+      .exec();
+    if (!task) {
+      throw new NotFoundException(`Task with ID "${id}" not found`);
+    }
+    return task;
+  }
+
+  async updateParticipants(
+    id: string,
+    updateTaskParticipantsDto: UpdateTaskParticipantsDto,
+  ): Promise<TaskDocument> {
+    this.validateTaskId(id);
+    this.validateParticipants(updateTaskParticipantsDto.participants);
+    await this.ensureUsersExist(updateTaskParticipantsDto.participants);
+
+    const task = await this.taskModel
+      .findByIdAndUpdate(
+        id,
+        {
+          participants: updateTaskParticipantsDto.participants.map(
+            (participantId) => new Types.ObjectId(participantId),
+          ),
+        },
+        {
+          new: true,
+          runValidators: true,
+        },
+      )
+      .exec();
+    if (!task) {
+      throw new NotFoundException(`Task with ID "${id}" not found`);
+    }
+    return task;
+  }
+
   async remove(id: string): Promise<TaskDocument> {
     this.validateTaskId(id);
 
@@ -99,6 +175,14 @@ export class TasksService {
     if (missingIds.length > 0) {
       throw new BadRequestException(
         `User ID(s) do not exist: ${missingIds.join(', ')}`,
+      );
+    }
+  }
+
+  private validateParticipants(participants: string[]): void {
+    if (!Array.isArray(participants) || participants.length === 0) {
+      throw new BadRequestException(
+        'A task must have at least one participant',
       );
     }
   }
