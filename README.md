@@ -31,8 +31,7 @@ e falha explicitamente caso a URI não esteja configurada.
 npm run start:dev
 ```
 
-O projeto já possui os módulos `Users`, `Tasks` e `Database`, mas ainda não
-implementa funcionalidades de domínio para tarefas.
+O projeto possui os módulos `Users`, `Tasks` e `Database`.
 
 ## Usuários
 
@@ -45,3 +44,16 @@ O módulo Users permite cadastrar, listar, consultar e atualizar usuários:
 
 O e-mail é único. IDs inválidos retornam `400`, usuários inexistentes retornam
 `404` e conflitos de e-mail retornam `409`.
+
+## Tarefas
+
+O módulo Tasks permite criar, listar, consultar, atualizar e remover tarefas:
+
+- `POST /api/v1/tasks`
+- `GET /api/v1/tasks`
+- `GET /api/v1/tasks/:id`
+- `PATCH /api/v1/tasks/:id`
+- `DELETE /api/v1/tasks/:id`
+
+Ao criar uma tarefa, o criador e todos os participantes devem existir. A
+atualização geral não altera status, progresso, criador ou participantes.
